@@ -1,6 +1,9 @@
+﻿.lake/
+lib/
+lib_slim/
+logs/
+logs_kernel/
+originals/
+sources/
 _work/
-_incremental/
-_toolchain/
-*.olean
-*.ilean
-__pycache__/
+
