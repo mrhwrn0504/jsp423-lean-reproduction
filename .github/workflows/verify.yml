@@ -31,8 +31,14 @@ jobs:
 
       - name: Build slim 17-module closure and consolidated JSP423
         run: |
-          set -o pipefail
-          lake build ErdosProblems BoundedGaps JSP423 2>&1 | tee build.log
+          if ! lake build ErdosProblems BoundedGaps JSP423 > build.log 2>&1; then
+            tail -n 60 build.log
+            grep -E "error:|error\(|failed|does not exist" build.log | head -n 10 | while IFS= read -r l; do
+              echo "::error::${l}"
+            done
+            exit 1
+          fi
+          tail -n 40 build.log
 
       - name: Verify exact standard axioms for all 7 target theorems
         run: |

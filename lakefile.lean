@@ -2,7 +2,6 @@ import Lake
 open Lake DSL
 
 package jsp423 where
-  leanOptions := #[⟨`autoImplicit, false⟩]
 
 /-- Pinned Mathlib matching upstream commit `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`. -/
 require mathlib from git
@@ -11,11 +10,11 @@ require mathlib from git
 /-- Upstream proof modules (pruned fixed-point edition in `sources_slim/`, 17 modules, -24.0% lines). -/
 lean_lib ErdosProblems where
   srcDir := "sources_slim"
-  roots := #[`ErdosProblems.Erdos527]
+  globs := #[.submodules `ErdosProblems]
 
 lean_lib BoundedGaps where
   srcDir := "sources_slim"
-  roots := #[`BoundedGaps.BombieriVinogradov.Analytic.AdditiveLargeSieve.ConsecutiveInterval]
+  globs := #[.submodules `BoundedGaps]
 
 /-- Consolidated public interface (merges ExactStatement, NoSquareSumHypothesis, IndexShift, ReviewTargets). -/
 @[default_target]
