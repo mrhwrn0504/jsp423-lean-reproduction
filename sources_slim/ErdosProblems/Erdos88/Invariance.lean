@@ -237,6 +237,81 @@ lemma integrable_pow_standardGaussian (k : ℕ) :
       (p := (k : NNReal))).integrable_norm_pow'
 
 
+lemma standardGaussian_moment_eq_iteratedDeriv (k : ℕ) :
+    (∫ x : ℝ, x ^ k ∂standardGaussian) =
+      iteratedDeriv k (fun t : ℝ ↦ Real.exp (t ^ 2 / 2)) 0 := by
+  change (∫ x : ℝ, ((fun x : ℝ ↦ x) ^ k) x ∂gaussianReal 0 1) = _
+  rw [← iteratedDeriv_mgf_zero (X := fun x : ℝ ↦ x)
+    (by simp : 0 ∈ interior (integrableExpSet
+      (fun x : ℝ ↦ x) (gaussianReal 0 1))) k]
+  rw [mgf_fun_id_gaussianReal]
+  simp only [zero_mul, zero_add, NNReal.coe_one, one_mul]
+
+lemma deriv_standardGaussian_mgf :
+    deriv (fun t : ℝ ↦ Real.exp (t ^ 2 / 2)) =
+      fun t ↦ t * Real.exp (t ^ 2 / 2) := by
+  ext t
+  rw [_root_.deriv_exp (by fun_prop)]
+  rw [deriv_div_const, deriv_fun_pow (by fun_prop) 2, deriv_id'']
+  ring
+
+lemma deriv_standardGaussian_mgf_one :
+    deriv (fun t : ℝ ↦ t * Real.exp (t ^ 2 / 2)) =
+      fun t ↦ (1 + t ^ 2) * Real.exp (t ^ 2 / 2) := by
+  ext t
+  rw [deriv_fun_mul (by fun_prop) (by fun_prop), _root_.deriv_exp (by fun_prop)]
+  rw [deriv_id'', deriv_div_const, deriv_fun_pow (by fun_prop) 2, deriv_id'']
+  ring
+
+lemma deriv_standardGaussian_mgf_two :
+    deriv (fun t : ℝ ↦ (1 + t ^ 2) * Real.exp (t ^ 2 / 2)) =
+      fun t ↦ (3 * t + t ^ 3) * Real.exp (t ^ 2 / 2) := by
+  ext t
+  rw [deriv_fun_mul (by fun_prop) (by fun_prop), _root_.deriv_exp (by fun_prop)]
+  rw [deriv_fun_add (by fun_prop) (by fun_prop), deriv_const,
+    deriv_fun_pow (by fun_prop) 2, deriv_id'', deriv_div_const,
+    deriv_fun_pow (by fun_prop) 2, deriv_id'']
+  ring
+
+lemma deriv_standardGaussian_mgf_three :
+    deriv (fun t : ℝ ↦ (3 * t + t ^ 3) * Real.exp (t ^ 2 / 2)) =
+      fun t ↦ (3 + 6 * t ^ 2 + t ^ 4) * Real.exp (t ^ 2 / 2) := by
+  ext t
+  rw [deriv_fun_mul (by fun_prop) (by fun_prop), _root_.deriv_exp (by fun_prop)]
+  rw [deriv_fun_add (by fun_prop) (by fun_prop),
+    deriv_fun_mul (by fun_prop) (by fun_prop), deriv_const, deriv_id'',
+    deriv_fun_pow (by fun_prop) 3, deriv_id'', deriv_div_const,
+    deriv_fun_pow (by fun_prop) 2, deriv_id'']
+  ring
+
+@[simp] lemma standardGaussian_moment_one :
+    ∫ x : ℝ, x ^ 1 ∂standardGaussian = 0 := by
+  simp
+
+@[simp] lemma standardGaussian_moment_two :
+    ∫ x : ℝ, x ^ 2 ∂standardGaussian = 1 := by
+  rw [standardGaussian_moment_eq_iteratedDeriv]
+  rw [iteratedDeriv_succ, iteratedDeriv_one, deriv_standardGaussian_mgf,
+    deriv_standardGaussian_mgf_one]
+  norm_num
+
+@[simp] lemma standardGaussian_moment_three :
+    ∫ x : ℝ, x ^ 3 ∂standardGaussian = 0 := by
+  rw [standardGaussian_moment_eq_iteratedDeriv]
+  rw [iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_one,
+    deriv_standardGaussian_mgf, deriv_standardGaussian_mgf_one,
+    deriv_standardGaussian_mgf_two]
+  norm_num
+
+@[simp] lemma standardGaussian_moment_four :
+    ∫ x : ℝ, x ^ 4 ∂standardGaussian = 3 := by
+  rw [standardGaussian_moment_eq_iteratedDeriv]
+  rw [iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_one,
+    deriv_standardGaussian_mgf, deriv_standardGaussian_mgf_one,
+    deriv_standardGaussian_mgf_two, deriv_standardGaussian_mgf_three]
+  norm_num
+
+
 /-- The cubic Taylor polynomial at `a`, evaluated at increment `h`. -/
 noncomputable def cubicTaylor (psi : ℝ → ℝ) (a h : ℝ) : ℝ :=
   psi a + deriv psi a * h + iteratedDeriv 2 psi a * h ^ 2 / 2 +

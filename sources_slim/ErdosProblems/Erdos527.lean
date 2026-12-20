@@ -7100,6 +7100,29 @@ noncomputable def pairL2 {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (x y : H) : PiLp 2 (fun _ : Fin 2 ↦ H) :=
   (PiLp.continuousLinearEquiv 2 ℝ (fun _ : Fin 2 ↦ H)).symm ![x, y]
 
+@[simp] lemma pairL2_sub_pairL2 (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (x₀ x₁ y₀ y₁ : H) :
+    pairL2 x₀ x₁ - pairL2 y₀ y₁ = pairL2 (x₀ - y₀) (x₁ - y₁) :=
+  (pairL2_sub H x₀ x₁ y₀ y₁).symm
+
+@[simp] lemma inner_pairL2 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+    (x₀ x₁ y₀ y₁ : H) :
+    inner ℝ (pairL2 x₀ x₁) (pairL2 y₀ y₁) = inner ℝ x₀ y₀ + inner ℝ x₁ y₁ := by
+  rw [PiLp.inner_apply]
+  simp [Fin.sum_univ_two]
+
+@[simp] lemma norm_pairL2_zero_right {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] (x : H) : ‖pairL2 x 0‖ = ‖x‖ := by
+  rw [PiLp.norm_eq_of_L2]
+  simp [Fin.sum_univ_two, Real.sqrt_sq (norm_nonneg x)]
+
+@[simp] lemma norm_pairL2_zero_left {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] (x : H) : ‖pairL2 0 x‖ = ‖x‖ := by
+  rw [PiLp.norm_eq_of_L2]
+  simp [Fin.sum_univ_two, Real.sqrt_sq (norm_nonneg x)]
+
+lemma norm_pairL2_le_sum_norm {H : Type*} [NormedAddCommGroup H]
+
 @[simp] lemma pairL2_apply_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (x y : H) : pairL2 x y 0 = x := rfl
 
