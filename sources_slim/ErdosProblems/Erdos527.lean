@@ -7121,8 +7121,6 @@ noncomputable def pairL2 {H : Type*} [NormedAddCommGroup H]
   rw [PiLp.norm_eq_of_L2]
   simp [Fin.sum_univ_two, Real.sqrt_sq (norm_nonneg x)]
 
-lemma norm_pairL2_le_sum_norm {H : Type*} [NormedAddCommGroup H]
-
 @[simp] lemma pairL2_apply_zero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] (x y : H) : pairL2 x y 0 = x := rfl
 
