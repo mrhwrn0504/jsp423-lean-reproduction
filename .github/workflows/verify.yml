@@ -1,0 +1,65 @@
+name: Verify JSP423 (Pure Lean 4.33.0)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install elan and Lean 4.33.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.33.0
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/lean" --version
+          "$HOME/.elan/bin/lake" --version
+
+      - name: Run pure-Lean driver self-tests
+        run: lean --run Main.lean test
+
+      - name: Fetch pinned Mathlib v4.33.0 and precompiled cache
+        run: |
+          lake update mathlib
+          lake exe cache get
+
+      - name: Build slim 17-module closure and consolidated JSP423
+        run: |
+          set -o pipefail
+          lake build ErdosProblems BoundedGaps JSP423 2>&1 | tee build.log
+
+      - name: Verify exact standard axioms for all 7 target theorems
+        run: |
+          for thm in \
+            "Erdos527.erdos_527" \
+            "JSP423Audit.original_problem" \
+            "JSP423Audit.original_problem_expanded" \
+            "JSP423Audit.original_problem_partial_sums" \
+            "JSP423Audit.ae_convergence_without_square_sum_divergence" \
+            "JSP423Audit.literal_statement" \
+            "JSP423Audit.partial_sums_drop_zero"; do
+            line=$(grep "'${thm}'" build.log || true)
+            echo "CHECK: $line"
+            if [[ "$line" == *sorryAx* ]]; then
+              echo "ERROR: sorryAx found in $thm"
+              exit 1
+            fi
+          done
+
+      - name: Kernel replay with bundled leanchecker
+        run: |
+          lake env leanchecker -v ErdosProblems.Erdos527
+          lake env leanchecker -v JSP423
+
+      - name: Upload verification log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: jsp423-lean433-verification-log
+          path: build.log
