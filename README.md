@@ -1,4 +1,4 @@
-# JSP-000423 Pure-Lean 4 Project
+﻿# JSP-000423 Pure-Lean 4 Project
 
 Zero-Python, minimal pure-Lean 4 consolidation of `mrhwrn0504/jsp423-lean-reproduction` (Erdős Problem 527).
 
