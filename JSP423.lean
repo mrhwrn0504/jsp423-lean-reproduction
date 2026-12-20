@@ -8,7 +8,7 @@ Replaces four separate files (`ExactStatement.lean`, `NoSquareSumHypothesis.lean
 Upstream mathematics: Marcus Michelen & Mehtaab Sawhney.
 Upstream formalization: `plby/lean-proofs` (Codex / GPT-5.6 Sol),
 commit `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`.
-Local consolidation & pure-Lean tooling: 王泉智.
+Local consolidation & pure-Lean tooling: mrhwrn0504.
 -/
 
 open Filter MeasureTheory

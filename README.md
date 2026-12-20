@@ -28,4 +28,4 @@ lake exe jsp423 test     # Run 6 built-in pure-Lean self-tests
 
 - Informal mathematics: Marcus Michelen & Mehtaab Sawhney
 - Upstream Lean formalization: `plby/lean-proofs` (Codex / GPT-5.6 Sol), commit `8822f7ddef30fadbd92e1c6ab4ed897af356af5e`
-- Original reproduction & Python tooling: 王泉智 (`mrhwrn0504/jsp423-lean-reproduction`)
+- Pure-Lean reproduction & tooling: `mrhwrn0504/jsp423-lean-reproduction`
